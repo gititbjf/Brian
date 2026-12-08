@@ -1,0 +1,89 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4
+5          /*
+6             Define the macro that the next step will execute
+7          */
+8
+9          %macro getFundNameForSymbol(symbol);
+10
+11         filename yahoo temp;
+12         data _null_;
+13            file yahoo;
+14            put '<html><head><title>FIREX Summary for Fund Example &amp; Growth - Yahoo! Finance</title></head>';
+15            put '<body>quote page</body></html>';
+16         run;
+17
+18         data temp;
+19            infile yahoo length=len missover;
+20            length symbol $6 fund $67;
+21            keep symbol fund;
+22
+23            input record $varying500. len ;
+24            symbol = "&symbol";
+25            nameloc = index(record,"Summary for");
+26             if nameloc>0 then do;
+27               put symbol= nameloc= record=;
+28               nameloc = nameloc+12;
+29               nameend = index(record,"- Yahoo! Finance");
+30                put symbol= nameloc= nameend= record=;
+31                if nameend=0 then do;
+32                  fund = trim(substr(record,nameloc));
+33                 fund = tranwrd(fund,'&amp;','&');  * Sometimes ampersand is messed up;
+34                 put symbol= nameloc= nameend= fund=;
+35                 output;
+36                  stop;
+37                end;
+38               else if nameend>nameloc+1 then do;
+39                  fund = trim(substr(record,nameloc,nameend-nameloc));
+40                 fund = tranwrd(fund,'&amp;','&');  * Sometimes ampersand is messed up;
+41                 put symbol= nameloc= nameend= fund=;
+42                 output;
+43                  stop;
+44                end;
+45              end;
+46         run;
+47
+48         proc append base=Work.Funds data=temp;
+49         run;
+50         %mend getFundNameForSymbol;
+51
+52         %getFundNameForSymbol(FIREX);
+NOTE: Fileref YAHOO assigned to temp file.
+NOTE: DATA _null_
+
+NOTE: Writing to fileref yahoo (/tmp/work/r_ae737e28f8694050a6cd385cd581a2e9/work/ff957870-870f-4546-a2c6-b0284678a8af/jenner_temp_YAHOO_6de485216e5148fda40dc198275e6602.tmp)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.TEMP
+
+NOTE: Reading from fileref yahoo (work/ff957870-870f-4546-a2c6-b0284678a8af/jenner_temp_YAHOO_6de485216e5148fda40dc198275e6602.tmp)
+symbol=FIREX nameloc=26
+record=<html><head><title>FIREX Summary for Fund Example &amp; Growth - Yahoo! Finance</title></head>
+symbol=FIREX nameloc=38 nameend=64
+record=<html><head><title>FIREX Summary for Fund Example &amp; Growth - Yahoo! Finance</title></head>
+symbol=FIREX nameloc=38 nameend=64 fund=Fund Example & Growth
+
+NOTE: 1 records were read from the infile YAHOO.
+NOTE: The data set WORK.TEMP has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.FUNDS data=WORK.TEMP
+
+NOTE: Appending WORK.TEMP to WORK.FUNDS.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 1 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.FUNDS has 1 observations and 2 variables.
+53         proc print data=Work.Funds; run;
+NOTE: PROC PRINT data=WORK.FUNDS
+
+
+NOTE: There were 1 observations read from the data set WORK.FUNDS.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

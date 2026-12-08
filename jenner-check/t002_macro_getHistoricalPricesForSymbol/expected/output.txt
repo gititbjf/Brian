@@ -1,0 +1,9 @@
+                                                   The Jenner System               05:04 Tuesday, December 8, 2026     1
+
+                                                                                               adj
+                     Obs    symbol         date    open    high     low    close    volume    Close
+
+                      1      SHY      03DEC2004    10.1    10.5    10.0     10.4      12       10.4
+                      2      SHY      02DEC2004    10.0    10.2     9.9     10.1      15       10.1
+                      3      SHY      01DEC2004     9.8    10.1     9.7     10.0      11       10.0
+
