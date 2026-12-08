@@ -1,0 +1,26 @@
+{
+  "_captured_at": "2026-12-08T05:05:00Z",
+  "_captured_run_id": "r_d656f3c08fa74eb2886328a9cad95fca",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.NEW_SHY has 3 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [
+      "Apparent symbolic reference A not resolved.",
+      "Apparent symbolic reference B not resolved.",
+      "Apparent symbolic reference C not resolved.",
+      "Apparent symbolic reference D not resolved.",
+      "Apparent symbolic reference E not resolved.",
+      "Apparent symbolic reference F not resolved.",
+      "Apparent symbolic reference G not resolved.",
+      "Apparent symbolic reference IGNORE not resolved."
+    ],
+    "runtime_warnings": []
+  }
+}

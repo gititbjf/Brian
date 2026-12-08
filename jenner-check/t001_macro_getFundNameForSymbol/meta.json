@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_getFundNameForSymbol",
+  "source_file": "getFundNameForSymbol.sas",
+  "source_blob_sha": "4c3db0bc279fa7de426863aa793bfcd514180f16",
+  "source_commit": "3f8fd4f8bd8bd451ae2220afa0cfca4c5713d927",
+  "notes": "getFundNameForSymbol macro run against a local sample of the quote page title (filename url swapped for a temp file); a PROC PRINT of Work.Funds was added after the call"
+}

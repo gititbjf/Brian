@@ -1,0 +1,136 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*
+5            Macro definition for getHistoricalPricesForSymbols
+6          */
+7
+8
+9
+10         %macro getHistoricalPricesForSymbol(symbol, sDay, sMon, sYear, eDay, eMon, eYear,index=);
+11         /**********************************************************************
+12           Find the last date in the data
+13         **********************************************************************/
+14         %if %sysfunc(exist(rawdata.&symbol.)) %then %do;
+15           proc sql noprint;
+16             select max(date) into :maxDate
+17             from rawdata.&symbol.;
+18           quit;
+19         run;
+20         data _null_;
+21           maxdate = &maxdate.;
+22           today = today();
+23           weekday = weekday(today());
+24           put maxdate= today= weekday=;
+25           if &maxDate. = today()
+26           or (&maxDate. = today()-1 and weekday(today())=7)
+27           or (&maxDate. = today()-2 and weekday(today())=1)
+28              then call symput('abort','yes');
+29              else call symput('abort','no');
+30         run;
+31         %end;
+32         %else %do;
+33           %let abort=no;
+34           %let maxDate=0;
+35         %end;
+36         /**********************************************************************
+37           Only fetch data that is not current as of today (or as of Friday if
+38           running on Saturday or Sunday.)
+39         **********************************************************************/
+40         %if "&abort."="no" %then %do;
+41         /* fix month */
+42         %let sMon=%eval(&sMon-1);
+43         %let eMon=%eval(&eMon-1);
+44
+45         /* Indices like SPX need a 'hat' in front of symbol on Yahoo */
+46         %if "&index"="yes"
+47             %then %let hat=^;
+48             %else %let hat=;
+49
+50         ** obtained manually: filename yahoo url "http://ichart.finance.yahoo.com/table.csv?s=^SPX&a=00&b=1&c=2004&d=00&e=2&f=2005&g=d&ignore=.csv";
+51
+52          filename yahoo temp;
+53         data _null_;
+54            file yahoo;
+55            put 'Date,Open,High,Low,Close,Volume,Adj Close';
+56            put '2004-12-03,10.10,10.50,10.00,10.40,1200,10.40';
+57            put '2004-12-02,10.00,10.20,9.90,10.10,1500,10.10';
+58            put '2004-12-01,9.80,10.10,9.70,10.00,1100,10.00';
+59         run;
+60
+61         data work.new_&symbol;
+62            infile yahoo length=len missover;
+63            length symbol $8;
+64            keep symbol date open high low close volume adjClose;
+65            /*
+66             */
+67            format date date9.;
+68            input record $varying200. len ;
+69            if substr(record,1,4)='Date' then delete;
+70            if index(record,'yahoo')>0 then stop;
+71            symbol = "&symbol";
+72            date = input(record,yymmdd10.);
+73            comma = index(record,",");
+74            record = substr(record,comma+1,length(record)-comma);
+75            *put date= record=;
+76            %get(open);
+77            %get(high);
+78            %get(low);
+79            %get(close);
+80            %get(volume);
+81            %get(adjClose);
+82         run;
+83         *proc print data=prices;
+84         %end;
+85         %mend getHistoricalPricesForSymbol;
+86
+87         /* See options at: http://finance.yahoo.com/q/hp?s=FMAGX&a=08&b=2&c=1986&d=06&e=12&f=2004&g=d */
+88
+89         %macro get(var);
+90             comma = index(record,",");
+91            *put comma= record=;
+92            if comma=0
+93             then &var = input(record,6.2);
+94            else do;
+95               token = XXXXXXXX);
+96               &var = input(token,6.2);
+97               record = substr(record,comma+1,length(record)-comma);
+98               *put &var= token= XXXXXXXX;
+99            end;
+100        %mend get;
+101
+102        %getHistoricalPricesForSymbol(symbol=SHY, sDay=1, sMon=12, sYear=2004, eDay=3, eMon=12, eYear=2004);
+WARNING: Apparent symbolic reference A not resolved.
+WARNING: Apparent symbolic reference B not resolved.
+WARNING: Apparent symbolic reference C not resolved.
+WARNING: Apparent symbolic reference D not resolved.
+WARNING: Apparent symbolic reference E not resolved.
+WARNING: Apparent symbolic reference F not resolved.
+WARNING: Apparent symbolic reference G not resolved.
+WARNING: Apparent symbolic reference IGNORE not resolved.
+NOTE: Fileref YAHOO assigned to temp file.
+NOTE: DATA _null_
+
+NOTE: Writing to fileref yahoo (/tmp/work/r_d656f3c08fa74eb2886328a9cad95fca/work/a7236142-e932-4392-866f-4b30afa743b9/jenner_temp_YAHOO_9424f46819524ae7a38196678112e4e6.tmp)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SHY
+
+NOTE: Reading from fileref yahoo (work/a7236142-e932-4392-866f-4b30afa743b9/jenner_temp_YAHOO_9424f46819524ae7a38196678112e4e6.tmp)
+
+NOTE: 4 records were read from the infile YAHOO.
+NOTE: The data set WORK.NEW_SHY has 3 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+103        proc print data=work.new_SHY; run;
+NOTE: PROC PRINT data=WORK.NEW_SHY
+
+
+NOTE: There were 3 observations read from the data set WORK.NEW_SHY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

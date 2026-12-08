@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_getHistoricalPricesForSymbol",
+  "source_file": "getHistoricalPricesForSymbol.sas",
+  "source_blob_sha": "ce29297922330e92fc01dae47bbfc9626e56d750",
+  "source_commit": "3f8fd4f8bd8bd451ae2220afa0cfca4c5713d927",
+  "notes": "getHistoricalPricesForSymbol macro with the Yahoo CSV url swapped for a temp file holding 3 sample price rows; macro call and PROC PRINT appended"
+}
